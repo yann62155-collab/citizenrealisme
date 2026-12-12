@@ -90,6 +90,12 @@ public final class RealismeConfig {
             m.put("minecraft:lava_bucket", 4.5);
             m.put("minecraft:milk_bucket", 4.5);
             m.put("minecraft:powder_snow_bucket", 2.0);
+            m.put("minecraft:lantern", 0.5);
+            m.put("minecraft:soul_lantern", 0.5);
+            // glace (le son « verre » la ferait trop légère)
+            m.put("minecraft:ice", 0.9);
+            m.put("minecraft:packed_ice", 0.9);
+            m.put("minecraft:blue_ice", 0.9);
             // pierres lourdes
             m.put("minecraft:obsidian", 3.0);
             m.put("minecraft:crying_obsidian", 3.0);
