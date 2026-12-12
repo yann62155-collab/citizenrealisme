@@ -44,10 +44,23 @@ public final class BackpackCompat {
 
     // ------------------------------------------------------------------ Sophisticated Backpacks
 
+    private static Class<?> backpackItemClass;
+    private static boolean backpackClassLooked;
+
+    /** Vrai seulement pour un vrai sac (et pas une amélioration ou un objet du mod dont le nom contient « backpack »). */
     public static boolean isSophisticated(ItemStack stack) {
         if (stack.isEmpty()) return false;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return SB.equals(id.getNamespace()) && id.getPath().contains("backpack");
+        if (!SB.equals(id.getNamespace()) || !id.getPath().contains("backpack")) return false;
+        if (!backpackClassLooked) {
+            backpackClassLooked = true;
+            try {
+                backpackItemClass = Class.forName("net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                backpackItemClass = null;
+            }
+        }
+        return backpackItemClass == null || backpackItemClass.isInstance(stack.getItem());
     }
 
     private static boolean sbInit() {
