@@ -57,8 +57,38 @@ public final class SelfTest {
             }
 
             // ---- poids
-            check(Weights.unit(new ItemStack(Items.IRON_BLOCK)) == 6.0, "bloc de fer : 6 kg");
             check(Weights.unit(new ItemStack(Items.IRON_INGOT)) == 0.5, "lingot de fer : 0,5 kg");
+            check(Weights.unit(new ItemStack(Items.IRON_BLOCK)) == 4.5, "bloc de fer = 9 lingots : 4,5 kg");
+            check(Weights.unit(new ItemStack(Items.RAW_IRON_BLOCK)) == 5.4, "bloc de fer brut = 9 fer brut : 5,4 kg");
+            check(Weights.unit(new ItemStack(Items.GOLD_BLOCK)) > Weights.unit(new ItemStack(Items.IRON_BLOCK)), "bloc d'or plus lourd que bloc de fer");
+            check(Weights.unit(new ItemStack(Items.OAK_LOG)) == 4 * Weights.unit(new ItemStack(Items.OAK_PLANKS)), "1 bûche = 4 planches");
+            check(Weights.unit(new ItemStack(Items.OAK_SLAB)) * 2 == Weights.unit(new ItemStack(Items.OAK_PLANKS)), "dalle de chêne = 1/2 planche");
+            check(Weights.unit(new ItemStack(Items.STONE_BRICK_SLAB)) * 2 == Weights.unit(new ItemStack(Items.STONE_BRICKS)), "dalle de briques de pierre = 1/2 bloc");
+            check(Weights.unit(new ItemStack(Items.SPRUCE_STAIRS)) < Weights.unit(new ItemStack(Items.SPRUCE_PLANKS)), "escalier plus léger que le bloc");
+            check(Weights.unit(new ItemStack(Items.COBBLESTONE_WALL)) < Weights.unit(new ItemStack(Items.COBBLESTONE)), "muret plus léger que le bloc");
+            check(Weights.unit(new ItemStack(Items.GLASS_PANE)) < Weights.unit(new ItemStack(Items.GLASS)), "vitre plus légère que le verre");
+            check(Weights.unit(new ItemStack(Items.WHITE_CARPET)) < Weights.unit(new ItemStack(Items.WHITE_WOOL)), "tapis plus léger que la laine");
+            check(Weights.unit(new ItemStack(Items.OAK_BUTTON)) < Weights.unit(new ItemStack(Items.OAK_PRESSURE_PLATE)), "bouton plus léger que plaque");
+            check(Weights.unit(new ItemStack(Items.STONE)) > Weights.unit(new ItemStack(Items.OAK_PLANKS)), "pierre plus lourde que planche");
+            check(Weights.unit(new ItemStack(Items.DEEPSLATE)) >= Weights.unit(new ItemStack(Items.STONE)), "ardoise au moins aussi lourde que pierre");
+            check(Weights.unit(new ItemStack(Items.WHITE_WOOL)) < Weights.unit(new ItemStack(Items.DIRT)), "laine plus légère que terre");
+            check(Weights.unit(new ItemStack(Items.POPPY)) < Weights.unit(new ItemStack(Items.WHITE_WOOL)), "fleur plus légère que laine");
+            // tableau des poids dans le journal (pour vérifier d'un coup d'oeil)
+            StringBuilder table = new StringBuilder("[poids]");
+            for (net.minecraft.world.item.Item it : List.of(Items.DIRT, Items.GRASS_BLOCK, Items.SAND, Items.GRAVEL, Items.CLAY,
+                    Items.COBBLESTONE, Items.STONE, Items.STONE_BRICKS, Items.STONE_SLAB, Items.STONE_STAIRS, Items.COBBLESTONE_WALL,
+                    Items.DEEPSLATE, Items.ANDESITE, Items.SANDSTONE, Items.BRICKS, Items.TERRACOTTA, Items.WHITE_CONCRETE,
+                    Items.NETHERRACK, Items.BLACKSTONE, Items.END_STONE, Items.OBSIDIAN, Items.IRON_ORE, Items.DEEPSLATE_DIAMOND_ORE,
+                    Items.OAK_LOG, Items.OAK_PLANKS, Items.OAK_SLAB, Items.OAK_STAIRS, Items.OAK_FENCE, Items.OAK_FENCE_GATE, Items.OAK_DOOR,
+                    Items.OAK_TRAPDOOR, Items.OAK_SIGN, Items.OAK_BUTTON, Items.LADDER, Items.CRAFTING_TABLE, Items.CHEST, Items.BARREL,
+                    Items.BOOKSHELF, Items.GLASS, Items.GLASS_PANE, Items.WHITE_WOOL, Items.WHITE_CARPET, Items.OAK_LEAVES, Items.POPPY,
+                    Items.TORCH, Items.LANTERN, Items.IRON_INGOT, Items.IRON_BLOCK, Items.GOLD_BLOCK, Items.DIAMOND, Items.DIAMOND_BLOCK,
+                    Items.COPPER_BLOCK, Items.CUT_COPPER_SLAB, Items.COPPER_DOOR, Items.IRON_DOOR, Items.IRON_BARS, Items.ANVIL,
+                    Items.FURNACE, Items.HAY_BLOCK, Items.SNOW_BLOCK, Items.ICE, Items.QUARTZ_BLOCK, Items.QUARTZ_SLAB)) {
+                table.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath()).append('=')
+                        .append(Weights.unit(new ItemStack(it)));
+            }
+            CitizenRealisme.LOGGER.info(table.toString());
             check(Weights.unit(new ItemStack(Items.IRON_CHESTPLATE)) == 3.5, "plastron en fer : 3,5 kg");
             check(Weights.unit(RealismeItems.lock()) == 0, "cadenas : 0 kg");
 
@@ -105,11 +135,11 @@ public final class SelfTest {
                 ItemStack left = ((net.neoforged.neoforge.items.IItemHandler) handler).insertItem(0, new ItemStack(Items.IRON_BLOCK, 10), false);
                 check(left.isEmpty(), "10 blocs de fer rangés dans le sac");
                 double w = Weights.unit(backpack);
-                check(w >= 61.0 && w <= 62.0, "sac Sophisticated Backpacks avec 10 blocs de fer : " + w + " kg (attendu 61,5)");
+                check(w >= 46.0 && w <= 47.0, "sac Sophisticated Backpacks avec 10 blocs de fer : " + w + " kg (attendu 46,5)");
                 p.getInventory().clearContent();
                 p.getInventory().setItem(0, backpack);
                 p.getInventory().setItem(1, backpack.copy());
-                check(Weights.carried(p) >= 61.0 && Weights.carried(p) <= 62.0, "même sac en double : compté une seule fois");
+                check(Weights.carried(p) >= 46.0 && Weights.carried(p) <= 47.0, "même sac en double : compté une seule fois");
                 p.getInventory().clearContent();
             } else {
                 CitizenRealisme.LOGGER.warn("[test] Sophisticated Backpacks absent : test du sac ignoré");
