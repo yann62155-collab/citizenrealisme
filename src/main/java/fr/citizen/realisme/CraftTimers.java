@@ -201,15 +201,15 @@ public final class CraftTimers {
                 int chance = RealismeConfig.get().craft.pertePourcent;
                 Slot firstFilled = null;
                 for (Slot s : grid) {
-                    if (!s.hasItem()) continue;
+                    if (!s.hasItem() || CraftRules.isUtensil(s.getItem())) continue;
                     if (firstFilled == null) firstFilled = s;
                     if (level.random.nextInt(100) < chance) {
-                        s.remove(1);
+                        loseOne(player, s);
                         lost++;
                     }
                 }
                 if (lost == 0 && firstFilled != null) {
-                    firstFilled.remove(1);
+                    loseOne(player, firstFilled);
                     lost = 1;
                 }
             }
@@ -233,6 +233,16 @@ public final class CraftTimers {
         } else {
             player.displayClientMessage(Component.literal("Réussi : " + name + " fabriqué.").withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    /** Retire un ingrédient perdu ; son contenant (seau, bouteille…) est rendu. */
+    private static void loseOne(ServerPlayer player, Slot slot) {
+        ItemStack stack = slot.getItem();
+        ItemStack rest = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem().copy() : ItemStack.EMPTY;
+        slot.remove(1);
+        if (rest.isEmpty()) return;
+        if (!slot.hasItem()) slot.set(rest);
+        else if (!player.getInventory().add(rest)) player.drop(rest, false);
     }
 
     private static void damageTool(ServerPlayer player, CraftRules.Plan plan) {

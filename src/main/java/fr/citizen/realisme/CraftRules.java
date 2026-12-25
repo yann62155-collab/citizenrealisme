@@ -70,6 +70,13 @@ public final class CraftRules {
         return slots;
     }
 
+    /** Ustensile rendu intact après la recette (couteau, poêle, casserole, mortier de Croptopia…). */
+    public static boolean isUtensil(ItemStack stack) {
+        if (stack.isEmpty() || !stack.hasCraftingRemainingItem()) return false;
+        ItemStack rest = stack.getCraftingRemainingItem();
+        return !rest.isEmpty() && rest.is(stack.getItem());
+    }
+
     @Nullable
     public static Plan plan(ServerPlayer player, AbstractContainerMenu menu) {
         List<Slot> grid = grid(menu);
@@ -84,7 +91,7 @@ public final class CraftRules {
         for (Slot s : grid) {
             ItemStack st = s.getItem();
             hash = hash * 31 + (st.isEmpty() ? 0 : ItemStack.hashItemAndComponents(st));
-            if (st.isEmpty()) continue;
+            if (st.isEmpty() || isUtensil(st)) continue;
             stacks.add(st);
             kinds.add(st.getItem());
         }
